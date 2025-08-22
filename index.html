@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aymeric Soro Shop - Admin</title>
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --admin-primary: #1e272e;
+            --admin-secondary: #485460;
+            --admin-accent: #0097e6;
+            --admin-light: #d2dae2;
+            --admin-white: #fff;
+            --font-family: 'Poppins', sans-serif;
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background-color: var(--admin-light);
+            color: #333;
+        }
+
+        #admin-app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Barre Latérale */
+        .sidebar {
+            width: 250px;
+            background-color: var(--admin-primary);
+            color: var(--admin-white);
+            padding: 20px 0;
+            transition: width 0.3s ease;
+        }
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            color: var(--admin-white);
+        }
+        .sidebar nav ul {
+            list-style: none;
+        }
+        .sidebar nav a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: var(--admin-light);
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background-color: var(--admin-secondary);
+            color: var(--admin-white);
+        }
+        .sidebar nav a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Contenu Principal */
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+        .page-header {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-header h1 { color: var(--admin-primary); }
+
+        /* Cartes de Statistiques */
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background-color: var(--admin-white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .stat-card i {
+            font-size: 2.5rem;
+            color: var(--admin-accent);
+        }
+        .stat-card-info h3 { font-size: 1.8rem; }
+        .stat-card-info p { color: #777; }
+        
+        /* Tableaux */
+        .data-table-container {
+            background-color: var(--admin-white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--admin-light);
+        }
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .data-table img.thumbnail {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .actions-cell button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            margin: 0 5px;
+            font-size: 1.1rem;
+        }
+        .edit-btn { color: var(--admin-accent); }
+        .delete-btn { color: #e74c3c; }
+        .view-btn { color: #2ecc71; }
+
+        /* Boutons & Modals */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .btn-primary { background-color: var(--admin-accent); color: var(--admin-white); }
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background-color: var(--admin-white);
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute; top: 15px; right: 15px;
+            font-size: 1.5rem; background: none; border: none; cursor: pointer;
+        }
+
+        /* Formulaires */
+        .form { display: flex; flex-direction: column; gap: 15px; }
+        .form h3 { margin-bottom: 10px; }
+        .form input, .form textarea, .form select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--admin-light);
+            border-radius: 5px;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #admin-app { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                display: flex;
+                justify-content: center;
+            }
+            .sidebar-header { display: none; }
+            .sidebar nav ul { display: flex; }
+            .sidebar nav a { flex-direction: column; padding: 10px; gap: 5px;}
+            .sidebar nav a span { display: none; }
+            .main-content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="active">
+        <div class="modal-content" style="max-width: 400px;">
+            <form id="admin-login-form" class="form">
+                <h3>Admin Login</h3>
+                <div id="admin-login-error" style="color: red; text-align:center; margin-bottom: 10px;"></div>
+                <input type="email" id="admin-email" placeholder="Email" required>
+                <input type="password" id="admin-password" placeholder="Mot de passe" required>
+                <button type="submit" class="btn btn-primary">Se connecter</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="admin-app" style="display: none;">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>
+                    <span style="color: orange;">Aymeric</span> <span style="color: lightgreen;">Soro</span> Shop
+                </h2>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#dashboard" class="nav-link active"><i class="fas fa-tachometer-alt"></i> <span>Tableau de bord</span></a></li>
+                    <li><a href="#products" class="nav-link"><i class="fas fa-box"></i> <span>Produits</span></a></li>
+                    <li><a href="#orders" class="nav-link"><i class="fas fa-shopping-cart"></i> <span>Commandes</span></a></li>
+                    <li><a href="#users" class="nav-link"><i class="fas fa-users"></i> <span>Utilisateurs</span></a></li>
+                    <li><a href="#slider" class="nav-link"><i class="fas fa-images"></i> <span>Slider</span></a></li>
+                    <li><a href="#messages" class="nav-link"><i class="fas fa-envelope"></i> <span>Messages</span></a></li>
+                    <li><a href="#" id="admin-logout-btn"><i class="fas fa-sign-out-alt"></i> <span>Déconnexion</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- Page Tableau de bord -->
+            <section id="dashboard" class="page active">
+                <div class="page-header"><h1>Tableau de bord</h1></div>
+                <div class="stat-cards">
+                    <div class="stat-card"><i class="fas fa-box"></i> <div class="stat-card-info"><h3 id="total-products">0</h3><p>Total Produits</p></div></div>
+                    <div class="stat-card"><i class="fas fa-shopping-cart"></i> <div class="stat-card-info"><h3 id="total-orders">0</h3><p>Total Commandes</p></div></div>
+                    <div class="stat-card"><i class="fas fa-users"></i> <div class="stat-card-info"><h3 id="total-users">0</h3><p>Total Utilisateurs</p></div></div>
+                    <div class="stat-card"><i class="fas fa-envelope"></i> <div class="stat-card-info"><h3 id="total-messages">0</h3><p>Total Messages</p></div></div>
+                </div>
+            </section>
+
+            <!-- Page Produits -->
+            <section id="products" class="page">
+                <div class="page-header">
+                    <h1>Gestion des Produits</h1>
+                    <button id="add-product-btn" class="btn btn-primary">Ajouter un Produit</button>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead><tr><th>Image</th><th>Nom</th><th>Catégorie</th><th>Prix (CFA)</th><th>Qté Min.</th><th>Actions</th></tr></thead>
+                        <tbody id="products-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Page Commandes -->
+            <section id="orders" class="page">
+                <div class="page-header"><h1>Gestion des Commandes</h1></div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead><tr><th>ID Commande</th><th>Client</th><th>Adresse</th><th>Date</th><th>Montant (CFA)</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="orders-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Page Utilisateurs -->
+            <section id="users" class="page">
+                <div class="page-header"><h1>Gestion des Utilisateurs</h1></div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th></tr></thead>
+                        <tbody id="users-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Page Slider -->
+            <section id="slider" class="page">
+                <div class="page-header">
+                    <h1>Gestion du Slider</h1>
+                    <button id="add-slider-image-btn" class="btn btn-primary">Ajouter une Image</button>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead><tr><th>Aperçu</th><th>URL</th><th>Actions</th></tr></thead>
+                        <tbody id="slider-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Page Messages -->
+            <section id="messages" class="page">
+                <div class="page-header"><h1>Messages des Utilisateurs</h1></div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead><tr><th>Date</th><th>Nom</th><th>Email</th><th>Message</th></tr></thead>
+                        <tbody id="messages-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Modal Produit (Ajouter/Modifier) -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <form id="product-form" class="form">
+                <h3 id="product-modal-title">Ajouter un produit</h3>
+                <input type="hidden" id="product-id">
+                <input type="text" id="product-name" placeholder="Nom du produit" required>
+                <input type="text" id="product-category" placeholder="Catégorie" required>
+                <input type="number" id="product-price" placeholder="Prix (CFA)" required>
+                <input type="number" id="product-min-quantity" placeholder="Quantité minimale" value="1" required>
+                <textarea id="product-description" rows="4" placeholder="Description"></textarea>
+                <input type="url" id="product-image-url" placeholder="URL de l'image" required>
+                <button type="submit" class="btn btn-primary">Sauvegarder</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal Slider -->
+    <div id="slider-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <form id="slider-form" class="form">
+                <h3>Ajouter une image au slider</h3>
+                <input type="url" id="slider-image-url" placeholder="URL de l'image" required>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Détails Commande -->
+    <div id="order-details-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h3>Détails de la commande</h3>
+            <div id="order-details-content"></div>
+        </div>
+    </div>
+
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            get, 
+            onValue, 
+            remove,
+            push,
+            update,
+            child
+        } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+        
+        // *******************************************************************
+        // ** IMPORTANT : Configurez votre projet Firebase ici **
+        // *******************************************************************
+        const firebaseConfig = {
+  apiKey: "AIzaSyD-G1mG9oJsGmO9s8-2luxaf5u8k_ZG8qQ",
+  authDomain: "as-shop-caf1d.firebaseapp.com",
+  databaseURL: "https://as-shop-caf1d-default-rtdb.firebaseio.com",
+  projectId: "as-shop-caf1d",
+  storageBucket: "as-shop-caf1d.firebasestorage.app",
+  messagingSenderId: "100583687551",
+  appId: "1:100583687551:web:e3b30d5ae2e1f2917f864a"
+};
+        // *******************************************************************
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const loginScreen = document.getElementById('login-screen');
+        const adminApp = document.getElementById('admin-app');
+        
+        // --- AUTHENTIFICATION ADMIN ---
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                loginScreen.style.display = 'none';
+                adminApp.style.display = 'flex';
+                initializeAdminPanel();
+            } else {
+                loginScreen.style.display = 'flex';
+                adminApp.style.display = 'none';
+            }
+        });
+
+        document.getElementById('admin-login-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const email = document.getElementById('admin-email').value;
+            const password = document.getElementById('admin-password').value;
+            const errorDiv = document.getElementById('admin-login-error');
+            
+            signInWithEmailAndPassword(auth, email, password)
+                .catch(error => {
+                    errorDiv.textContent = error.message;
+                });
+        });
+
+        document.getElementById('admin-logout-btn').addEventListener('click', () => signOut(auth));
+        
+        // --- ROUTAGE & UI ---
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.sidebar .nav-link');
+        
+        function showPage(pageId) {
+            pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+            navLinks.forEach(l => l.classList.toggle('active', l.hash === '#' + pageId));
+        }
+        
+        navLinks.forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                if (link.hash) {
+                    showPage(link.hash.substring(1));
+                }
+            });
+        });
+        
+        function toggleModal(modalId, show) {
+            document.getElementById(modalId).classList.toggle('active', show);
+        }
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', e => {
+                if(e.target.classList.contains('modal') || e.target.classList.contains('modal-close')) {
+                    toggleModal(modal.id, false);
+                }
+            });
+        });
+        
+        // --- INITIALISATION DU PANEL ---
+        function initializeAdminPanel() {
+            loadDashboardStats();
+            loadProducts();
+            loadOrders();
+            loadUsers();
+            loadSliderImages();
+            loadMessages();
+            showPage('dashboard');
+        }
+
+        // --- DASHBOARD ---
+        function loadDashboardStats() {
+            onValue(ref(db, 'products'), s => document.getElementById('total-products').textContent = s.exists() ? Object.keys(s.val()).length : 0);
+            onValue(ref(db, 'orders'), s => {
+                let count = 0;
+                if (s.exists()) {
+                    Object.values(s.val()).forEach(userOrders => {
+                        count += Object.keys(userOrders).length;
+                    });
+                }
+                document.getElementById('total-orders').textContent = count;
+            });
+            onValue(ref(db, 'users'), s => document.getElementById('total-users').textContent = s.exists() ? Object.keys(s.val()).length : 0);
+            onValue(ref(db, 'messages'), s => document.getElementById('total-messages').textContent = s.exists() ? Object.keys(s.val()).length : 0);
+        }
+        
+        // --- GESTION PRODUITS (CRUD) ---
+        const productModal = document.getElementById('product-modal');
+        const productForm = document.getElementById('product-form');
+        const productsTableBody = document.getElementById('products-table-body');
+
+        function loadProducts() {
+            onValue(ref(db, 'products'), snapshot => {
+                productsTableBody.innerHTML = '';
+                if(snapshot.exists()) {
+                    snapshot.forEach(childSnapshot => {
+                        const product = childSnapshot.val();
+                        const productId = childSnapshot.key;
+                        const row = `
+                            <tr>
+                                <td><img src="${product.imageUrl}" class="thumbnail"></td>
+                                <td>${product.name}</td>
+                                <td>${product.category}</td>
+                                <td>${product.price}</td>
+                                <td>${product.quantiteMinimale || 1}</td>
+                                <td class="actions-cell">
+                                    <button class="edit-btn" data-id="${productId}"><i class="fas fa-edit"></i></button>
+                                    <button class="delete-btn" data-id="${productId}"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                        productsTableBody.innerHTML += row;
+                    });
+                }
+            });
+        }
+        
+        document.getElementById('add-product-btn').addEventListener('click', () => {
+            productForm.reset();
+            document.getElementById('product-id').value = '';
+            document.getElementById('product-modal-title').textContent = 'Ajouter un Produit';
+            toggleModal('product-modal', true);
+        });
+
+        productForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const productId = document.getElementById('product-id').value;
+            const productData = {
+                name: document.getElementById('product-name').value,
+                category: document.getElementById('product-category').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                quantiteMinimale: parseInt(document.getElementById('product-min-quantity').value, 10),
+                description: document.getElementById('product-description').value,
+                imageUrl: document.getElementById('product-image-url').value,
+            };
+            
+            let dbRef;
+            if (productId) {
+                dbRef = ref(db, 'products/' + productId);
+            } else {
+                dbRef = push(ref(db, 'products'));
+            }
+            set(dbRef, productData).then(() => toggleModal('product-modal', false));
+        });
+        
+        productsTableBody.addEventListener('click', e => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const productId = btn.dataset.id;
+            
+            if (btn.classList.contains('edit-btn')) {
+                get(child(ref(db), `products/${productId}`)).then(snapshot => {
+                    if(snapshot.exists()) {
+                        const p = snapshot.val();
+                        document.getElementById('product-id').value = productId;
+                        document.getElementById('product-name').value = p.name;
+                        document.getElementById('product-category').value = p.category;
+                        document.getElementById('product-price').value = p.price;
+                        document.getElementById('product-min-quantity').value = p.quantiteMinimale || 1;
+                        document.getElementById('product-description').value = p.description;
+                        document.getElementById('product-image-url').value = p.imageUrl;
+                        document.getElementById('product-modal-title').textContent = 'Modifier le Produit';
+                        toggleModal('product-modal', true);
+                    }
+                });
+            } else if (btn.classList.contains('delete-btn')) {
+                if(confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+                    remove(ref(db, `products/${productId}`));
+                }
+            }
+        });
+        
+        // --- GESTION COMMANDES ---
+        const ordersTableBody = document.getElementById('orders-table-body');
+
+        async function loadOrders() {
+            const ordersRef = ref(db, 'orders');
+            onValue(ordersRef, async (snapshot) => {
+                ordersTableBody.innerHTML = '';
+                if (!snapshot.exists()) return;
+
+                const allOrders = [];
+                const usersSnapshot = await get(ref(db, 'users'));
+                const usersData = usersSnapshot.val();
+
+                snapshot.forEach(userOrdersSnapshot => {
+                    const userId = userOrdersSnapshot.key;
+                    const userOrders = userOrdersSnapshot.val();
+                    Object.values(userOrders).forEach(order => {
+                        allOrders.push({ ...order, userId });
+                    });
+                });
+                
+                allOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                allOrders.forEach(order => {
+                    const userProfile = usersData[order.userId]?.profile || {};
+                    const row = `
+                        <tr>
+                            <td>${order.orderId.slice(-6)}</td>
+                            <td>${order.shippingName}<br><small>${order.userEmail}</small><br><small>${userProfile.phone || 'N/A'}</small></td>
+                            <td>${order.shippingAddress}</td>
+                            <td>${new Date(order.date).toLocaleDateString()}</td>
+                            <td>${order.totalAmount}</td>
+                            <td>
+                                <select class="order-status-select" data-user-id="${order.userId}" data-order-id="${order.orderId}">
+                                    <option value="En attente" ${order.status === 'En attente' ? 'selected' : ''}>En attente</option>
+                                    <option value="Expédiée" ${order.status === 'Expédiée' ? 'selected' : ''}>Expédiée</option>
+                                    <option value="Livrée" ${order.status === 'Livrée' ? 'selected' : ''}>Livrée</option>
+                                    <option value="Annulée" ${order.status === 'Annulée' ? 'selected' : ''}>Annulée</option>
+                                </select>
+                            </td>
+                            <td class="actions-cell">
+                                <button class="view-btn" data-user-id="${order.userId}" data-order-id="${order.orderId}"><i class="fas fa-eye"></i></button>
+                                <button class="delete-btn" data-user-id="${order.userId}" data-order-id="${order.orderId}"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    ordersTableBody.innerHTML += row;
+                });
+            });
+        }
+        
+        ordersTableBody.addEventListener('change', e => {
+            if (e.target.classList.contains('order-status-select')) {
+                const { userId, orderId } = e.target.dataset;
+                const newStatus = e.target.value;
+                update(ref(db, `orders/${userId}/${orderId}`), { status: newStatus });
+            }
+        });
+        
+        ordersTableBody.addEventListener('click', async e => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const { userId, orderId } = btn.dataset;
+
+            if (btn.classList.contains('delete-btn')) {
+                if(confirm('Êtes-vous sûr de vouloir supprimer cette commande ?')) {
+                    remove(ref(db, `orders/${userId}/${orderId}`));
+                }
+            } else if (btn.classList.contains('view-btn')) {
+                const orderSnapshot = await get(ref(db, `orders/${userId}/${orderId}`));
+                const userSnapshot = await get(ref(db, `users/${userId}/profile`));
+                const order = orderSnapshot.val();
+                const user = userSnapshot.val();
+
+                let itemsHtml = order.items.map(item => `
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                        <img src="${item.imageUrl}" width="40" height="40" style="object-fit: cover; border-radius: 4px;">
+                        <span>${item.name} (x${item.quantity})</span>
+                    </div>
+                `).join('');
+
+                document.getElementById('order-details-content').innerHTML = `
+                    <p><strong>Client:</strong> ${user.name}</p>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>Téléphone:</strong> ${user.phone}</p>
+                    <p><strong>Adresse:</strong> ${order.shippingAddress}</p>
+                    <p><strong>Délai de livraison:</strong> ${order.shippingTime}</p>
+                    <hr style="margin: 10px 0;">
+                    <h4>Produits commandés:</h4>
+                    ${itemsHtml}
+                `;
+                toggleModal('order-details-modal', true);
+            }
+        });
+        
+        // --- GESTION UTILISATEURS ---
+        function loadUsers() {
+            const usersTableBody = document.getElementById('users-table-body');
+            onValue(ref(db, 'users'), snapshot => {
+                usersTableBody.innerHTML = '';
+                if (snapshot.exists()) {
+                    snapshot.forEach(childSnapshot => {
+                        const user = childSnapshot.val().profile;
+                        if (user) {
+                             const row = `
+                                <tr>
+                                    <td>${user.name}</td>
+                                    <td>${user.email}</td>
+                                    <td>${user.phone}</td>
+                                </tr>
+                            `;
+                            usersTableBody.innerHTML += row;
+                        }
+                    });
+                }
+            });
+        }
+        
+        // --- GESTION SLIDER ---
+        const sliderTableBody = document.getElementById('slider-table-body');
+        
+        function loadSliderImages() {
+            onValue(ref(db, 'sliderImages'), snapshot => {
+                sliderTableBody.innerHTML = '';
+                if(snapshot.exists()) {
+                    snapshot.forEach(s => {
+                        const imageId = s.key;
+                        const imageUrl = s.val().downloadURL;
+                        const row = `
+                            <tr>
+                                <td><img src="${imageUrl}" class="thumbnail"></td>
+                                <td>${imageUrl}</td>
+                                <td class="actions-cell">
+                                    <button class="delete-btn" data-id="${imageId}"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                        sliderTableBody.innerHTML += row;
+                    });
+                }
+            });
+        }
+        
+        document.getElementById('add-slider-image-btn').addEventListener('click', () => {
+            document.getElementById('slider-form').reset();
+            toggleModal('slider-modal', true);
+        });
+        
+        document.getElementById('slider-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const url = document.getElementById('slider-image-url').value;
+            const newImageRef = push(ref(db, 'sliderImages'));
+            set(newImageRef, { downloadURL: url }).then(() => toggleModal('slider-modal', false));
+        });
+
+        sliderTableBody.addEventListener('click', e => {
+            const btn = e.target.closest('.delete-btn');
+            if(btn) {
+                if(confirm('Supprimer cette image du slider ?')) {
+                    remove(ref(db, `sliderImages/${btn.dataset.id}`));
+                }
+            }
+        });
+
+        // --- GESTION MESSAGES ---
+        function loadMessages() {
+            const messagesTableBody = document.getElementById('messages-table-body');
+            onValue(ref(db, 'messages'), snapshot => {
+                messagesTableBody.innerHTML = '';
+                if (snapshot.exists()) {
+                    snapshot.forEach(s => {
+                        const msg = s.val();
+                        const row = `
+                            <tr>
+                                <td>${new Date(msg.date).toLocaleString()}</td>
+                                <td>${msg.name}</td>
+                                <td>${msg.email}</td>
+                                <td>${msg.message}</td>
+                            </tr>
+                        `;
+                        messagesTableBody.innerHTML += row;
+                    });
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
